@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IMS IT Admin Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs/dist/exceljs.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js" defer></script>
+  <style>
+    :root {
+      --bg: #eef2f7;
+      --panel: #ffffff;
+      --panel-soft: #f8fafc;
+      --text: #172033;
+      --muted: #64748b;
+      --line: #d9e2ee;
+      --primary: #1f6feb;
+      --primary-dark: #1959bd;
+      --success: #0f8a5f;
+      --danger: #c2410c;
+      --shadow: 0 20px 60px rgba(28, 39, 64, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(31, 111, 235, 0.11), transparent 32rem),
+        linear-gradient(180deg, #f8fbff 0%, var(--bg) 100%);
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      min-height: 62px;
+      padding: 0 20px;
+      border-bottom: 1px solid rgba(217, 226, 238, 0.9);
+      background: rgba(255, 255, 255, 0.86);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: grid;
+      gap: 2px;
+    }
+
+    .brand strong {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .brand span {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    .app {
+      width: min(1280px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 32px 0;
+    }
+
+    .hero {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 24px;
+      margin-bottom: 22px;
+    }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 5vw, 54px);
+      line-height: 1;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 680px;
+      margin: 14px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.65;
+    }
+
+    .panel {
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid rgba(217, 226, 238, 0.9);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .control-panel {
+      padding: 20px;
+    }
+
+    .panel-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      line-height: 1.25;
+    }
+
+    button,
+    .secondary-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--primary);
+      color: #fff;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: background 160ms ease, transform 160ms ease, opacity 160ms ease;
+    }
+
+    button:hover,
+    .secondary-button:hover {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
+    }
+
+    .secondary-button {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+    }
+
+    .secondary-button:hover {
+      border-color: var(--primary);
+      background: #eef5ff;
+      color: var(--primary);
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+      font-size: 14px;
+    }
+
+    textarea {
+      min-height: 112px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+
+    label.field {
+      display: grid;
+      gap: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .dashboard-cards {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-soft);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 24px;
+      line-height: 1;
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 6px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .portal-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 360px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .toolbar {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .filters,
+    .report-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filters button,
+    .report-actions button {
+      min-height: 38px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--text);
+      font-size: 13px;
+    }
+
+    .filters button.active {
+      border-color: rgba(31, 111, 235, 0.28);
+      background: #eef5ff;
+      color: var(--primary);
+    }
+
+    .ticket-table-wrap {
+      overflow: auto;
+    }
+
+    table {
+      border-collapse: separate;
+      border-spacing: 0;
+      width: 100%;
+      min-width: 900px;
+    }
+
+    th,
+    td {
+      border-bottom: 1px solid var(--line);
+      padding: 11px 12px;
+      font-size: 13px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      background: #f7faff;
+      color: #344256;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    tr:nth-child(even) td {
+      background: #fbfdff;
+    }
+
+    tbody tr {
+      cursor: pointer;
+    }
+
+    tbody tr:hover td {
+      background: #eef5ff;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 24px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: #eef2f7;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge.priority-critical,
+    .badge.priority-high {
+      background: #fff7ed;
+      color: #9a3412;
+    }
+
+    .badge.status-resolved,
+    .badge.status-closed {
+      background: #f0fdf7;
+      color: var(--success);
+    }
+
+    .badge.status-pending,
+    .badge.status-cancelled {
+      background: #fff7ed;
+      color: var(--danger);
+    }
+
+    .ticket-detail {
+      display: grid;
+      gap: 12px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .detail-row strong {
+      color: var(--text);
+      text-align: right;
+    }
+
+    .timeline {
+      display: grid;
+      gap: 10px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .timeline li {
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel-soft);
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .timeline strong {
+      display: block;
+      color: var(--text);
+    }
+
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .locked {
+      max-width: 520px;
+      margin: 80px auto;
+      padding: 24px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .hero,
+      .portal-grid {
+        display: block;
+      }
+
+      .portal-grid > * + * {
+        margin-top: 18px;
+      }
+
+      .dashboard-cards,
+      .report-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app {
+        width: min(100% - 20px, 1280px);
+        padding: 24px 0;
+      }
+
+      .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 12px 16px;
+      }
+
+      .top-actions {
+        justify-content: flex-start;
+      }
+
+      .dashboard-cards,
+      .report-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <strong>IMS IT Admin Portal</strong>
+      <span id="sessionLabel">Administrator dashboard</span>
+    </div>
+    <div class="top-actions">
+      <a class="secondary-button" href="Formatter.html">IMS Tools</a>
+      <button type="button" id="logoutButton" hidden>Log Out</button>
+    </div>
+  </header>
+
+  <main class="app" id="portalApp">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">Office LAN support</p>
+        <h1>Ticket Administration</h1>
+        <p>Review employee requests, assign technicians, update statuses, keep notes, and export operational reports.</p>
+      </div>
+    </header>
+
+    <section class="dashboard-cards" id="dashboardCards"></section>
+
+    <section class="portal-grid">
+      <div class="panel control-panel">
+        <div class="toolbar">
+          <div class="filters" id="ticketFilters"></div>
+          <input id="ticketSearch" placeholder="Search ticket number, employee, computer, department, category, status, or date" />
+        </div>
+        <div class="ticket-table-wrap">
+          <table id="ticketTable"></table>
+        </div>
+      </div>
+
+      <aside class="panel control-panel">
+        <h2 class="panel-title">Ticket Details</h2>
+        <div id="ticketDetails" class="ticket-detail">
+          <p class="small-note">Select a ticket from the table.</p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="panel control-panel" style="margin-top: 18px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px;">
+        <h2 class="panel-title" style="margin: 0;">Reports</h2>
+        <div class="report-actions">
+          <button type="button" id="exportCsvButton">CSV</button>
+          <button type="button" id="exportExcelButton">Excel</button>
+          <button type="button" id="exportPdfButton">PDF</button>
+        </div>
+      </div>
+      <div class="report-grid" id="reportGrid"></div>
+    </section>
+  </main>
+
+  <section class="panel locked" id="lockedPanel" hidden>
+    <h1>Admin Login Required</h1>
+    <p class="small-note">Log in from the IT Ticketing System admin view to open this portal.</p>
+    <a class="secondary-button" href="Formatter.html">Back to IMS Tools</a>
+  </section>
+
+  <script>
+  const ticketStorageKey = 'ims-it-tickets-v1';
+  const adminSessionKey = 'ims-it-admin-session-v1';
+  const ticketStatuses = ['Pending', 'In Progress', 'Waiting for User', 'Resolved', 'Closed', 'Cancelled'];
+  const ticketFilters = ['All', 'Pending', 'In Progress', 'Resolved', 'Closed', 'Cancelled', 'Today', 'This Week', 'This Month'];
+  let tickets = loadTickets();
+  let activeTicketFilter = 'All';
+  let selectedTicketId = tickets[0] ? tickets[0].id : null;
+
+  document.getElementById('logoutButton').addEventListener('click', logoutAdmin);
+  document.getElementById('ticketSearch').addEventListener('input', renderTicketTable);
+  document.getElementById('exportCsvButton').addEventListener('click', exportTicketsCsv);
+  document.getElementById('exportExcelButton').addEventListener('click', exportTicketsExcel);
+  document.getElementById('exportPdfButton').addEventListener('click', exportTicketsPdf);
+
+  initializePortal();
+
+  function initializePortal() {
+    const session = getAdminSession();
+    if (!session) {
+      document.getElementById('portalApp').hidden = true;
+      document.getElementById('lockedPanel').hidden = false;
+      document.getElementById('logoutButton').hidden = true;
+      return;
+    }
+
+    document.getElementById('sessionLabel').textContent = `${session.name || session.username} signed in`;
+    document.getElementById('logoutButton').hidden = false;
+    renderPortal();
+    window.setInterval(() => {
+      tickets = loadTickets();
+      renderDashboardCards();
+      renderTicketTable();
+      renderReports();
+    }, 15000);
+  }
+
+  function getAdminSession() {
+    try {
+      return JSON.parse(localStorage.getItem(adminSessionKey) || 'null');
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function logoutAdmin() {
+    localStorage.removeItem(adminSessionKey);
+    window.location.href = 'Formatter.html';
+  }
+
+  function loadTickets() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(ticketStorageKey) || '[]');
+      return Array.isArray(stored) ? stored : [];
+    } catch (error) {
+      return [];
+    }
+  }
+
+  function saveTickets() {
+    localStorage.setItem(ticketStorageKey, JSON.stringify(tickets));
+  }
+
+  function renderPortal() {
+    renderDashboardCards();
+    renderTicketFilters();
+    renderTicketTable();
+    renderTicketDetails();
+    renderReports();
+  }
+
+  function renderDashboardCards() {
+    const counts = {
+      Pending: tickets.filter(ticket => ticket.status === 'Pending').length,
+      'In Progress': tickets.filter(ticket => ticket.status === 'In Progress').length,
+      Resolved: tickets.filter(ticket => ticket.status === 'Resolved').length,
+      Total: tickets.length
+    };
+    document.getElementById('dashboardCards').innerHTML = Object.entries(counts).map(([label, count]) => `
+      <div class="stat">
+        <strong>${count}</strong>
+        <span>${escapeHtml(label)} Tickets</span>
+      </div>
+    `).join('');
+  }
+
+  function renderTicketFilters() {
+    const container = document.getElementById('ticketFilters');
+    container.innerHTML = ticketFilters.map(filter => `
+      <button type="button" class="${filter === activeTicketFilter ? 'active' : ''}" data-filter="${escapeHtml(filter)}">${escapeHtml(filter)}</button>
+    `).join('');
+    container.querySelectorAll('button').forEach(button => {
+      button.addEventListener('click', () => {
+        activeTicketFilter = button.dataset.filter;
+        renderPortal();
+      });
+    });
+  }
+
+  function getFilteredTickets() {
+    const search = document.getElementById('ticketSearch').value.trim().toLowerCase();
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const startOfWeek = new Date(startOfToday);
+    startOfWeek.setDate(startOfToday.getDate() - startOfToday.getDay());
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+
+    return tickets.filter(ticket => {
+      const createdDate = new Date(ticket.createdDate);
+      const matchesFilter =
+        activeTicketFilter === 'All' ||
+        ticket.status === activeTicketFilter ||
+        (activeTicketFilter === 'Today' && createdDate >= startOfToday) ||
+        (activeTicketFilter === 'This Week' && createdDate >= startOfWeek) ||
+        (activeTicketFilter === 'This Month' && createdDate >= startOfMonth);
+      const haystack = [
+        ticket.ticketNumber,
+        ticket.employeeName,
+        ticket.computerName,
+        ticket.department,
+        ticket.category,
+        ticket.status,
+        formatDate(ticket.createdDate)
+      ].join(' ').toLowerCase();
+
+      return matchesFilter && (!search || haystack.includes(search));
+    });
+  }
+
+  function renderTicketTable() {
+    const rows = getFilteredTickets();
+    document.getElementById('ticketTable').innerHTML = `
+      <thead>
+        <tr>
+          <th>Ticket Number</th>
+          <th>Employee</th>
+          <th>Computer</th>
+          <th>Category</th>
+          <th>Priority</th>
+          <th>Status</th>
+          <th>Created Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rows.map(ticket => `
+          <tr data-ticket-id="${escapeHtml(ticket.id)}">
+            <td>${escapeHtml(ticket.ticketNumber)}</td>
+            <td>${escapeHtml(ticket.employeeName)}</td>
+            <td>${escapeHtml(ticket.computerName)}</td>
+            <td>${escapeHtml(ticket.category)}</td>
+            <td><span class="badge priority-${slugify(ticket.priority)}">${escapeHtml(ticket.priority)}</span></td>
+            <td><span class="badge status-${slugify(ticket.status)}">${escapeHtml(ticket.status)}</span></td>
+            <td>${escapeHtml(formatDate(ticket.createdDate))}</td>
+          </tr>
+        `).join('') || '<tr><td colspan="7">No tickets found.</td></tr>'}
+      </tbody>
+    `;
+    document.querySelectorAll('tr[data-ticket-id]').forEach(row => {
+      row.addEventListener('click', () => {
+        selectedTicketId = row.dataset.ticketId;
+        renderTicketDetails();
+      });
+    });
+  }
+
+  function renderTicketDetails() {
+    const container = document.getElementById('ticketDetails');
+    const ticket = tickets.find(candidate => candidate.id === selectedTicketId) || tickets[0];
+
+    if (!ticket) {
+      container.innerHTML = '<p class="small-note">No tickets have been submitted yet.</p>';
+      return;
+    }
+
+    selectedTicketId = ticket.id;
+    container.innerHTML = `
+      ${detailRow('Ticket Number', ticket.ticketNumber)}
+      ${detailRow('Employee', ticket.employeeName)}
+      ${detailRow('Department', ticket.department)}
+      ${detailRow('Contact', ticket.contact)}
+      ${detailRow('Computer Name', ticket.computerName)}
+      ${detailRow('Category', ticket.category)}
+      ${detailRow('Priority', ticket.priority)}
+      ${detailRow('Status', ticket.status)}
+      <div>
+        <strong>Description</strong>
+        <p class="small-note">${escapeHtml(ticket.description)}</p>
+      </div>
+      ${ticket.screenshotDataUrl ? `<img src="${ticket.screenshotDataUrl}" alt="Ticket screenshot" style="width: 100%; border-radius: 8px; border: 1px solid var(--line);" />` : '<p class="small-note">No screenshot uploaded.</p>'}
+      <label class="field">Assign Technician
+        <input id="detailTechnician" value="${escapeHtml(ticket.assignedTechnician || '')}" />
+      </label>
+      <label class="field">Status
+        <select id="detailStatus">
+          ${ticketStatuses.map(status => `<option ${status === ticket.status ? 'selected' : ''}>${escapeHtml(status)}</option>`).join('')}
+        </select>
+      </label>
+      <label class="field">Admin Notes
+        <textarea id="detailNotes">${escapeHtml(ticket.adminNotes || '')}</textarea>
+      </label>
+      <button type="button" id="saveTicketButton">Save Changes</button>
+      <div>
+        <h3 class="panel-title">Timeline</h3>
+        <ul class="timeline">
+          ${(ticket.logs || []).map(log => `
+            <li>
+              <strong>${escapeHtml(log.action)}</strong>
+              ${escapeHtml(formatDate(log.dateTime))} by ${escapeHtml(log.admin || 'System')}
+              ${log.notes ? `<br>${escapeHtml(log.notes)}` : ''}
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    `;
+    document.getElementById('saveTicketButton').addEventListener('click', () => saveTicketDetails(ticket.id));
+  }
+
+  function detailRow(label, value) {
+    return `<div class="detail-row"><span>${escapeHtml(label)}</span><strong>${escapeHtml(value || '')}</strong></div>`;
+  }
+
+  function saveTicketDetails(ticketId) {
+    const ticket = tickets.find(candidate => candidate.id === ticketId);
+    const session = getAdminSession();
+    if (!ticket || !session) {
+      return;
+    }
+
+    const newStatus = document.getElementById('detailStatus').value;
+    const newTechnician = document.getElementById('detailTechnician').value.trim();
+    const newNotes = document.getElementById('detailNotes').value.trim();
+    const now = new Date().toISOString();
+    ticket.logs = ticket.logs || [];
+
+    if (ticket.assignedTechnician !== newTechnician) {
+      ticket.logs.unshift({
+        action: 'Assigned',
+        oldStatus: ticket.status,
+        newStatus: ticket.status,
+        admin: session.name || session.username,
+        dateTime: now,
+        notes: newTechnician ? `Assigned to ${newTechnician}.` : 'Technician cleared.'
+      });
+    }
+
+    if (ticket.status !== newStatus) {
+      ticket.logs.unshift({
+        action: 'Status Changed',
+        oldStatus: ticket.status,
+        newStatus,
+        admin: session.name || session.username,
+        dateTime: now,
+        notes: `Status changed from ${ticket.status} to ${newStatus}.`
+      });
+      ticket.status = newStatus;
+      ticket.resolvedDate = newStatus === 'Resolved' ? now : ticket.resolvedDate;
+    }
+
+    if (ticket.adminNotes !== newNotes) {
+      ticket.logs.unshift({
+        action: 'Notes Added',
+        oldStatus: ticket.status,
+        newStatus: ticket.status,
+        admin: session.name || session.username,
+        dateTime: now,
+        notes: newNotes || 'Notes cleared.'
+      });
+    }
+
+    ticket.assignedTechnician = newTechnician;
+    ticket.adminNotes = newNotes;
+    ticket.updatedDate = now;
+    saveTickets();
+    renderPortal();
+  }
+
+  function renderReports() {
+    const resolved = tickets.filter(ticket => ticket.status === 'Resolved');
+    const pending = tickets.filter(ticket => ticket.status === 'Pending');
+    const categories = countBy(tickets, 'category');
+    const departments = countBy(tickets, 'department');
+    const monthly = countBy(tickets.map(ticket => ({
+      month: new Date(ticket.createdDate).toLocaleString(undefined, { month: 'short', year: 'numeric' })
+    })), 'month');
+    const averageResolution = getAverageResolutionHours(resolved);
+    document.getElementById('reportGrid').innerHTML = [
+      reportCard('Resolved Tickets', resolved.length),
+      reportCard('Top Problems', topCount(categories)),
+      reportCard('Common Departments', topCount(departments)),
+      reportCard('Average Resolution Time', averageResolution),
+      reportCard('Monthly Tickets', topCount(monthly)),
+      reportCard('Pending Tickets', pending.length)
+    ].join('');
+  }
+
+  function reportCard(label, value) {
+    return `<div class="stat"><strong>${escapeHtml(value)}</strong><span>${escapeHtml(label)}</span></div>`;
+  }
+
+  function countBy(items, key) {
+    return items.reduce((counts, item) => {
+      const value = item[key] || 'Unspecified';
+      counts[value] = (counts[value] || 0) + 1;
+      return counts;
+    }, {});
+  }
+
+  function topCount(counts) {
+    const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+    return entries[0] ? `${entries[0][0]} (${entries[0][1]})` : 'None';
+  }
+
+  function getAverageResolutionHours(resolvedTickets) {
+    const durations = resolvedTickets
+      .filter(ticket => ticket.resolvedDate)
+      .map(ticket => (new Date(ticket.resolvedDate) - new Date(ticket.createdDate)) / 3600000);
+
+    if (!durations.length) {
+      return 'N/A';
+    }
+
+    const average = durations.reduce((sum, value) => sum + value, 0) / durations.length;
+    return `${average.toFixed(1)}h`;
+  }
+
+  function exportTicketsCsv() {
+    const rows = getExportRows();
+    const csv = rows.map(row => row.map(value => `"${String(value).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    downloadBlob(csv, 'ims-it-tickets.csv', 'text/csv;charset=utf-8');
+  }
+
+  async function exportTicketsExcel() {
+    const workbook = new ExcelJS.Workbook();
+    const worksheet = workbook.addWorksheet('Tickets');
+    getExportRows().forEach(row => worksheet.addRow(row));
+    worksheet.getRow(1).font = { bold: true };
+    const buffer = await workbook.xlsx.writeBuffer();
+    downloadBlob(buffer, 'ims-it-tickets.xlsx', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  }
+
+  function exportTicketsPdf() {
+    const rows = getFilteredTickets();
+    const popup = window.open('', '_blank');
+    if (!popup) {
+      alert('Allow popups to export the PDF report.');
+      return;
+    }
+    const reportRows = rows.map(ticket => [
+      ticket.ticketNumber,
+      ticket.employeeName,
+      ticket.computerName,
+      ticket.category,
+      ticket.priority,
+      ticket.status,
+      formatDate(ticket.createdDate)
+    ]);
+    const printableHtml = [
+      '<!doctype html>',
+      '<html>',
+      '<head><title>IMS IT Tickets</title></head>',
+      '<body>',
+      '<h1>IMS IT Tickets</h1>',
+      '<table border="1" cellspacing="0" cellpadding="6">',
+      '<tr><th>Ticket</th><th>Employee</th><th>Computer</th><th>Category</th><th>Priority</th><th>Status</th><th>Created</th></tr>',
+      ...reportRows.map(row => `<tr>${row.map(value => `<td>${escapeHtml(value)}</td>`).join('')}</tr>`),
+      '<' + '/table>',
+      '<' + '/body>',
+      '<' + '/html>'
+    ].join('');
+    popup.document.write(printableHtml);
+    popup.document.close();
+    popup.print();
+  }
+
+  function getExportRows() {
+    return [
+      ['Ticket Number', 'Employee', 'Computer', 'Department', 'Category', 'Priority', 'Status', 'Created Date'],
+      ...getFilteredTickets().map(ticket => [
+        ticket.ticketNumber,
+        ticket.employeeName,
+        ticket.computerName,
+        ticket.department,
+        ticket.category,
+        ticket.priority,
+        ticket.status,
+        formatDate(ticket.createdDate)
+      ])
+    ];
+  }
+
+  function downloadBlob(content, filename, type) {
+    const blob = content instanceof Blob ? content : new Blob([content], { type });
+    if (typeof saveAs === 'function') {
+      saveAs(blob, filename);
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = filename;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  function escapeHtml(value) {
+    return String(value ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#039;');
+  }
+
+  function formatDate(value) {
+    if (!value) {
+      return '';
+    }
+    return new Date(value).toLocaleString();
+  }
+
+  function slugify(value) {
+    return String(value || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+  }
+  </script>
+</body>
+</html>
