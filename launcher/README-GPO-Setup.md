@@ -1,7 +1,7 @@
 # IMS IT Ticketing System — GPO Launcher Deployment Guide
 
-Automatic Windows computer name detection for the IMS IT Support ticketing
-system using a PowerShell launcher deployed through Group Policy.
+Automatic Windows computer name detection for the IMS IT Ticketing System
+using a PowerShell launcher deployed through Group Policy.
 
 ---
 
@@ -37,14 +37,14 @@ Launch-IMSTicket.ps1 reads $env:COMPUTERNAME
         │  encodes it → IMS-PC-024
         ▼
 Default browser opens:
-  http://ims-portal/Formatter.html?pc=IMS-PC-024#tickets
+  http://ims-portal/AdminPortal.html?pc=IMS-PC-024
         │
         ▼
-Formatter.html reads ?pc= from the URL
+AdminPortal.html reads ?pc= from the URL
         │  validates: letters, digits, hyphens only, max 253 chars
         │  caches to localStorage for page reloads
         ▼
-"Windows Device Name" field auto-filled: IMS-PC-024  (read-only)
+"Computer Name" field auto-filled: IMS-PC-024  (read-only)
         │
         ▼
 User fills in the rest of the form and submits
@@ -102,17 +102,17 @@ Open `Launch-IMSTicket.ps1` and update the configuration block at the top:
 
 ```powershell
 # ── CONFIGURATION ─────────────────────────────────────────────
-$TicketBaseUrl   = 'http://ims-portal/Formatter.html#tickets'
+$TicketBaseUrl   = 'http://ims-portal/AdminPortal.html'
 $IncludeUsername = $true    # also pass &user=DOMAIN\jdoe
 $IncludeIpAddress = $false  # pass &ip=192.168.x.x (optional)
 # ──────────────────────────────────────────────────────────────
 ```
 
-Replace `http://ims-portal/Formatter.html` with the actual FQDN or IP address
+Replace `http://ims-portal/AdminPortal.html` with the actual FQDN or IP address
 of your IIS server, e.g.:
 
 ```powershell
-$TicketBaseUrl = 'http://ims-portal.your-domain.local/Formatter.html#tickets'
+$TicketBaseUrl = 'http://ims-portal.your-domain.local/AdminPortal.html'
 ```
 
 ---
@@ -242,8 +242,8 @@ wscript.exe "\\your-domain.local\NETLOGON\IMSLauncher\Launch-IMSTicket.vbs"
 Expected result:
 - No console window appears
 - Default browser opens to:
-  `http://ims-portal/Formatter.html?pc=IMS-PC-024&user=DOMAIN%5Cjdoe#tickets`
-- The **Windows Device Name** field on the ticket form shows `IMS-PC-024`
+  `http://ims-portal/AdminPortal.html?pc=IMS-PC-024&user=DOMAIN%5Cjdoe`
+- The **Computer Name** field on the ticket form shows `IMS-PC-024`
 - The field is read-only (grey background)
 - A green badge reads: `✓ Auto-detected from your Windows device`
 
@@ -252,20 +252,19 @@ Expected result:
 Open this URL manually (replace `IMS-PC-024` with your test value):
 
 ```
-http://ims-portal/Formatter.html?pc=IMS-PC-024#tickets
+http://ims-portal/AdminPortal.html?pc=IMS-PC-024
 ```
 
-Navigate to **IT Ticketing System → Employee** — the Computer Name field
-should show `IMS-PC-024`.
+The Computer Name field should show `IMS-PC-024`.
 
 ### 8c. Test validation
 
 Try a URL with an invalid value to confirm it is rejected:
 
 ```
-http://ims-portal/Formatter.html?pc=IMS PC 024#tickets   ← space → rejected
-http://ims-portal/Formatter.html?pc=<script>alert(1)</script>#tickets  ← rejected
-http://ims-portal/Formatter.html?pc=#tickets   ← empty → field blank, warning shown
+http://ims-portal/AdminPortal.html?pc=IMS PC 024   ← space → rejected
+http://ims-portal/AdminPortal.html?pc=<script>alert(1)</script>  ← rejected
+http://ims-portal/AdminPortal.html?pc=   ← empty → field blank, warning shown
 ```
 
 For rejected/empty values the field stays blank and a warning badge reads:
@@ -295,12 +294,11 @@ capable user could manually craft a URL with a different value.
 
 | Control | Where |
 |---------|-------|
-| Strict regex validation (`^[A-Za-z0-9\-]{1,253}$`) | `computerDetectionService._sanitize()` in Formatter.html |
-| Re-validation at ticket submit time | `submitTicket()` in Formatter.html |
+| Strict regex validation (`^[A-Za-z0-9\-]{1,253}$`) | Server-side validation in API |
+| Re-validation at ticket submit time | API ticket creation endpoint |
 | Field is read-only — cannot be typed into | HTML `readonly` attribute |
-| Value forced to uppercase | `_sanitize()` returns `.toUpperCase()` |
-| Value length capped at 253 characters | `_MAX_LEN` constant |
-| Invalid characters silently rejected → `Unknown Device` | `_sanitize()` returns `''` on failure |
+| Value forced to uppercase | Value length capped at 253 characters | Database constraint |
+| Invalid characters rejected with error | Validation returns error |
 
 ### What this solution does NOT do
 
@@ -418,24 +416,14 @@ $params['mac'] = (Get-NetAdapter | Where-Object Status -eq 'Up' |
 
 The URL will automatically include the new parameter:
 ```
-http://ims-portal/Formatter.html?pc=IMS-PC-024&user=IMS%5Cjdoe&dept=Accounting&floor=3
+http://ims-portal/AdminPortal.html?pc=IMS-PC-024&user=IMS%5Cjdoe&dept=Accounting&floor=3
 ```
 
 ### Step 2 — Register the key in the frontend parser
 
-Open `Formatter.html` and add the new key to the `supported` array inside
-`computerDetectionService.getParams()`:
+Open `AdminPortal.html` and add the new key to the parameter parsing logic:
 
-```javascript
-const supported = ['pc', 'user', 'dept', 'ip', 'asset', 'floor', 'mac'];
-//                                  ^^^^^ already there — add new keys here
-```
-
-The value is now available anywhere via:
-```javascript
-const params = computerDetectionService.getParams();
-console.log(params.dept);   // "Accounting"
-```
+The value is now available via URL query parameters and can be read in the frontend.
 
 ### Step 3 — Use the value in the form or ticket record
 
@@ -453,17 +441,7 @@ The full set of launch params is already stored on every ticket:
 }
 ```
 
-To pre-fill an additional form field, follow the same pattern used for
-`computerName` in `initializeTicketing()`:
-
-```javascript
-computerDetectionService.getParams().then
-// or synchronously since getParams() is synchronous:
-const params = computerDetectionService.getParams();
-if (params.dept) {
-    document.getElementById('department').value = params.dept;
-}
-```
+To pre-fill an additional form field, read the URL query parameters in the frontend JavaScript and populate the corresponding form fields.
 
 ### Supported parameters reference
 

@@ -1,4 +1,4 @@
-# Contributing to IMS Format
+# Contributing to IMS IT Ticketing System
 
 ## Branch Naming
 
@@ -14,9 +14,9 @@ Use clear, scoped branch names:
 Use concise, imperative commit messages:
 
 ```text
-Add workbook validation summary
-Fix macro helper status response
-Update repository documentation
+Add ticket filtering by department
+Fix dashboard statistics calculation
+Update API documentation
 ```
 
 For larger changes, include a short body explaining why the change was made.
@@ -31,35 +31,35 @@ For larger changes, include a short body explaining why the change was made.
 
 ## Coding Standards
 
-- Prefer readable, explicit Python and JavaScript.
+- Prefer readable, explicit PHP and JavaScript.
 - Keep platform-specific behavior documented.
 - Avoid committing generated files or machine-specific paths.
 - Handle errors clearly instead of silently suppressing them where practical.
-- Keep browser formatter changes compatible with local-file usage unless the project moves to a hosted app.
+- Follow PSR-12 coding standards for PHP code.
+- Use semicolons and consistent indentation in JavaScript.
 
 ## Testing
 
 Before opening a pull request:
 
-```powershell
-python -m py_compile IMS_tinytaskv4\IMS_tinytask.py
-```
+- Test ticket creation, viewing, updating, and deletion
+- Verify file upload functionality
+- Test search and filter features
+- Check dashboard statistics accuracy
+- Test the admin authentication flow
+- Verify the ticket timeline displays correctly
+- Test export functionality (CSV, Excel, PDF)
 
-Also manually test workbook upload, preview, validation, and export in `Formatter.html` when changing formatter logic.
+- Ensure PHP syntax is valid: `php -l api/*.php`
+- Check for JavaScript errors in browser console
+- Verify API endpoints return proper JSON responses
 
-When changing IMS TinyTask distribution behavior, test the formatter's **Download IMS TinyTask** button and confirm it points to:
+## Security Considerations
 
-```text
-https://github.com/arnjrmlim/ims-format/releases/latest/download/IMS_tinytask.exe
-```
-
-Release assets must keep the filename `IMS_tinytask.exe`; version numbers belong in Git tags and release titles.
-Build IMS TinyTask from inside `IMS_tinytaskv4` only:
-
-```powershell
-cd IMS_tinytaskv4
-py -m PyInstaller IMS_tinytask.spec --clean --noconfirm
-```
-
-Do not commit generated `build/`, `dist/`, `.spec`, `.toc`, `.pkg`, `.pyz`, or
-executable files.
+- Never commit `.env` files or real credentials
+- Sanitize all user inputs on the server side
+- Use prepared statements for all database queries
+- Validate file uploads (type, size, content)
+- Implement proper session management
+- Use HTTPS in production environments
+- Keep dependencies updated

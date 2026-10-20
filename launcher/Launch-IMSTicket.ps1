@@ -25,7 +25,7 @@
 # ── CONFIGURATION ─────────────────────────────────────────────────────────────
 # Change this to your actual IMS portal URL.
 # Use the FQDN that resolves inside your LAN, e.g. http://ims-portal.company.local/
-$TicketBaseUrl = 'http://ims-portal/Formatter.html#tickets'
+$TicketBaseUrl = 'http://ims-portal/tickets/create'
 
 # Set to $true to also pass the logged-in Windows username as &user=DOMAIN\jdoe
 $IncludeUsername = $true

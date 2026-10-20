@@ -1,95 +1,84 @@
 # Release Guide
 
-This project distributes IMS TinyTask through GitHub Releases. The formatter download button depends on a stable asset filename:
+This document describes the release process for the IMS IT Ticketing System.
 
-```text
-IMS_tinytask.exe
-```
+## Versioning
 
-Do not include version numbers in the uploaded executable asset name. Put the version in the Git tag and release title instead.
+Use semantic versioning (e.g., v1.0.0, v1.1.0, v2.0.0):
 
-## Build IMS TinyTask
+- **MAJOR**: Incompatible API changes
+- **MINOR**: Backwards-compatible functionality additions
+- **PATCH**: Backwards-compatible bug fixes
 
-From a clean checkout on Windows:
+## Pre-Release Checklist
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-pip install -r IMS_tinytaskv4\requirements.txt
-Set-Location IMS_tinytaskv4
-py -m PyInstaller IMS_tinytask.spec --clean --noconfirm
-```
+Before creating a release:
 
-Build IMS TinyTask only from the `IMS_tinytaskv4` directory. That keeps
-PyInstaller's `build/`, `dist/`, and generated cache files out of the repository
-root. The checked-in `IMS_tinytask.spec` is the canonical spec file and embeds
-`icon.ico` in the executable while also bundling it for Tk runtime icon loading.
+1. Update version number in documentation if needed
+2. Test all core functionality:
+   - Ticket CRUD operations
+   - Admin authentication
+   - File uploads
+   - Dashboard statistics
+   - Search and filters
+   - Export functionality
+3. Verify database migrations work correctly
+4. Update CHANGELOG.md with new features and fixes
+5. Review security settings in `api/config.php`
+6. Ensure `APP_ENV` is set to `production` in production builds
 
-The direct CLI form also works from `IMS_tinytaskv4` for compatibility checks:
+## Creating a Release
 
-```powershell
-py -m PyInstaller --onefile --windowed --icon="icon.ico" IMS_tinytask.py --clean
-```
-
-Use the spec command for release builds so the checked-in icon data, version
-metadata, and `pynput` collection settings are applied consistently.
-
-The expected executable is:
-
-```text
-IMS_tinytaskv4\dist\IMS_tinytask.exe
-```
-
-Before uploading, run a quick smoke test:
+1. Tag the release commit:
 
 ```powershell
-python -m py_compile IMS_tinytask.py
+git tag -a v1.0.0 -m "IMS IT Ticketing System v1.0.0"
+git push origin v1.0.0
 ```
 
-Then open `dist\IMS_tinytask.exe` from inside `IMS_tinytaskv4`, confirm the IMS
-TinyTask window starts, and confirm the formatter can connect to
-`http://127.0.0.1:8765`.
+2. Create a GitHub Release at `https://github.com/arnjrmlim/ims-format/releases/new`
+3. Use the tag you just created
+4. Write release notes describing:
+   - New features
+   - Bug fixes
+   - Breaking changes
+   - Upgrade instructions
+5. Publish the release
 
-Icon validation before uploading:
+## Deployment
 
-1. Confirm `dist\IMS_tinytask.exe` shows the custom icon in Windows Explorer.
-2. Start the EXE and confirm the title bar and taskbar use the same icon.
-3. Open Settings and confirm the child Tk window uses the same icon.
-4. Test on a clean Windows machine or VM before publishing a GitHub Release.
+### Database Updates
 
-## Create a GitHub Release
+If the release includes database schema changes:
 
-1. Go to `https://github.com/arnjrmlim/ims-format/releases/new`.
-2. Create a new tag such as `v1.0.0`.
-3. Use a release title such as `IMS Format v1.0.0`.
-4. Upload `IMS_tinytaskv4\dist\IMS_tinytask.exe` as a release asset.
-5. Confirm the uploaded asset is named exactly `IMS_tinytask.exe`.
-6. Publish the release.
+1. Create migration scripts for version changes
+2. Test migrations on a staging database first
+3. Document the migration process in release notes
+4. Provide rollback instructions if needed
 
-The formatter uses this direct download URL:
+### Configuration Updates
 
-```text
-https://github.com/arnjrmlim/ims-format/releases/latest/download/IMS_tinytask.exe
-```
+If the release includes configuration changes:
 
-After publishing, test the URL in a fresh browser session. It should download the executable immediately. If it opens a GitHub error page, the latest release is missing the asset or the asset filename does not match.
+1. Update `.env.example` with new variables
+2. Document required configuration changes
+3. Provide upgrade instructions for existing deployments
 
-## Updating IMS TinyTask
+### File Updates
 
-For each new version:
+When updating files in production:
 
-1. Build a fresh executable from the release commit.
-2. Smoke test the executable locally.
-3. Create a new Git tag and GitHub Release.
-4. Upload the new executable as `IMS_tinytask.exe`.
-5. Publish the release.
-6. Verify the latest-release download URL still downloads the new executable.
+1. Backup the current installation
+2. Update application files
+3. Run any required database migrations
+4. Update configuration files
+5. Clear application caches
+6. Test critical functionality
+7. Monitor for errors after deployment
 
-No formatter code change is required when the asset filename remains `IMS_tinytask.exe`.
+## Post-Release
 
-## Troubleshooting
-
-- **Button opens the GitHub release page:** the repository has no published latest release, or the latest release does not have an asset named `IMS_tinytask.exe`.
-- **Old executable downloads:** confirm the intended release is the latest non-draft, non-prerelease release.
-- **Browser blocks the file:** confirm users trust the release source and consider code signing future Windows builds.
-- **Formatter cannot connect after install:** start IMS TinyTask once so it can register the `ims-tinytask` protocol and local bridge.
+1. Monitor for issues and bugs
+2. Address critical issues promptly with patch releases
+3. Update documentation based on user feedback
+4. Plan next release based on roadmap and user requests

@@ -10,10 +10,10 @@ Please report suspected vulnerabilities privately to the repository owner or mai
 
 Include:
 
-- A clear description of the issue.
-- Steps to reproduce the behavior.
-- Impact and affected files or versions.
-- Any suggested remediation, if known.
+- A clear description of the issue
+- Steps to reproduce the behavior
+- Impact and affected files or versions
+- Any suggested remediation, if known
 
 ## Responsible Disclosure
 
@@ -21,10 +21,20 @@ Maintainers will review reports as promptly as possible, validate the issue, and
 
 ## Security Practices
 
-- Do not commit secrets, `.env` files, logs, generated workbooks, or executable build outputs.
-- Keep dependencies reviewed and updated.
-- Treat source workbooks and exported files as sensitive business data.
-- Run the Windows macro helper only from trusted source code or trusted release artifacts.
-- Keep local control services bound to loopback addresses unless a formal security review approves a broader network surface.
-- Publish IMS TinyTask executables only through trusted GitHub Releases, and keep the release asset name as `IMS_tinytask.exe` so the formatter can use GitHub's latest-release download endpoint.
-- Do not add local absolute paths, usernames, access tokens, passwords, or machine-specific build directories to source files or documentation.
+- Do not commit secrets, `.env` files, logs, or sensitive data
+- Keep dependencies reviewed and updated
+- Treat ticket data as sensitive business information
+- Use HTTPS in production environments
+- Implement proper authentication and authorization
+- Validate and sanitize all user inputs
+- Use prepared statements for all database queries
+- Store file uploads outside the web root with generated filenames
+- Implement proper session management with secure cookies
+- Use strong password hashing (bcrypt, Argon2id, or PBKDF2)
+- Keep the application on internal LAN only; do not expose to public internet
+- Regularly audit admin access and permissions
+- Keep PHP and database software updated
+- Implement rate limiting on API endpoints
+- Log security-relevant events for audit trails
+- Implement CSRF protection for form submissions
+- Use Content Security Policy headers where appropriate

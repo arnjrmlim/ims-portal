@@ -1,51 +1,13 @@
-# Python bytecode and caches
-__pycache__/
-*.py[cod]
-*$py.class
-*.pyo
-*.pyd
-.Python
-.pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Virtual environments
-.venv/
-venv/
-env/
-ENV/
-
 # Environment and local configuration
 .env
 .env.*
 !.env.example
-settings.json
 
-# Build and packaging outputs
-build/
-build_*/
-dist/
-dist_*/
-release/
-releases/
-*.egg-info/
-*.manifest
-*.spec
-!IMS_tinytaskv4/IMS_tinytask.spec
-*.spec.tmp
+# Uploads directory
+uploads/
 
-# PyInstaller generated files
-*.toc
-*.pkg
-*.pyz
-*.pyi-cache/
-.pyinstaller/
-__pyinstaller__/
-base_library.zip
-xref-*.html
-warn-*.txt
+# Logs
+*.log
 
 # Executables and generated outputs
 *.exe
@@ -53,18 +15,16 @@ warn-*.txt
 *.zip
 *.7z
 *.tmp
-*.log
 output/
 exports/
 generated/
 
-# Local macro/test artifacts
+# Local backup artifacts
 *.bak
 *.old
 *_backup.*
 * - Copy.*
 * Copy.*
-test.json
 
 # IDE/editor files
 .vscode/
@@ -80,4 +40,28 @@ desktop.ini
 # Local agent/tooling state
 .agents/
 .codex/
-.tmp_pycache/
+
+node_modules/
+
+# Laravel
+/vendor/
+/public/build/
+/public/hot/
+/public/storage
+/storage/*.key
+/storage/app/private/
+/storage/framework/cache/
+/storage/framework/sessions/
+/storage/framework/testing/
+/storage/framework/views/
+/storage/logs/
+/bootstrap/cache/
+
+# PHPUnit
+.phpunit.result.cache
+
+# Composer
+composer.lock
+
+# Package lock
+package-lock.json
